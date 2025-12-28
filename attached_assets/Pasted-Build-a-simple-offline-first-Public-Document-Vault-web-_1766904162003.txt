@@ -1,0 +1,98 @@
+Build a simple offline-first Public Document Vault web application.
+
+Purpose:
+- Any user can upload documents.
+- ALL uploaded documents must be visible and accessible to EVERYONE.
+- No private ownership or authentication.
+- Acts like a shared document board.
+
+Technologies (STRICT):
+- Frontend: HTML, CSS, Vanilla JavaScript only
+- Backend: Node.js with Express (only to serve files and optional storage)
+- No frameworks, no React, no external libraries
+
+App Structure (VERY SIMPLE):
+- server.js
+- /public
+  - index.html
+  - style.css
+  - app.js
+
+UI Requirements:
+- Single Page Application (NO routing)
+- Simple clean UI
+- Top search bar to search documents by name or uploader name
+- Button to upload a document
+- Modal or section for document upload
+
+Upload Document Form Fields:
+- Uploader Name (required)
+- Document Name (required)
+- Upload Document (PDF or Image, required)
+- Allow uploading MULTIPLE documents (one at a time)
+
+Core Features:
+1. List ALL uploaded documents on the home screen.
+2. Each document entry should show:
+   - Document Name
+   - Uploaded By (name)
+3. Clicking a document opens it in a new tab.
+4. Search bar filters documents by:
+   - Document name
+   - Uploader name
+
+Offline Requirement (CRITICAL):
+- Use IndexedDB to store:
+  - Document metadata
+  - Document file data (Base64 or Blob)
+- App must work FULLY OFFLINE after first load.
+- Users can view all previously uploaded documents offline.
+
+Import / Export Feature:
+- Add "Export Data" button:
+  - Export all stored documents + metadata as a JSON file.
+- Add "Import Data" button:
+  - Import previously exported JSON.
+  - Merge imported documents into existing IndexedDB.
+- This enables sharing data across devices.
+
+Optional Online Sync (Simple):
+- When internet is available:
+  - Upload all documents to the server as a backup.
+- When offline:
+  - Continue using IndexedDB.
+- When coming back online:
+  - Ask user whether to sync/download documents from server.
+- Online storage can be simple file-based JSON + uploads folder.
+- This feature must be OPTIONAL and not required for offline use.
+
+Technical Constraints:
+- Keep all frontend logic inside app.js.
+- Use crypto.randomUUID() for document IDs.
+- Use FileReader for reading document files.
+- Clean, readable, beginner-friendly code.
+- No authentication.
+- No user accounts.
+- No permissions.
+
+Backend:
+- Express server only serves static files.
+- Optional routes only for syncing (no database).
+- No authentication.
+
+Validation:
+- Uploader name required.
+- Document name required.
+- Document file required.
+
+Run Instructions:
+- npm install
+- node server.js
+
+Deliverables:
+- Complete working code for:
+  - server.js
+  - public/index.html
+  - public/style.css
+  - public/app.js
+- Code must run without modification.
