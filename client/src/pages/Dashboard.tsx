@@ -5,6 +5,7 @@ import { DocumentCard } from "@/components/DocumentCard";
 import { VaultStats } from "@/components/VaultStats";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Search, RefreshCw, Download, Upload, Loader2, FolderOpen } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
