@@ -13,25 +13,20 @@ export default function Dashboard() {
   const { mutate: sync, isPending: isSyncing } = useSyncDocuments();
   const { mutate: importJson, isPending: isImporting } = useImportDocuments();
   const [search, setSearch] = useState("");
+  const [selectedUploader, setSelectedUploader] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Group by name
-  const groupedDocs = (documents as LocalDocument[]).reduce((acc, doc) => {
-    const name = doc.name as string;
-    if (!acc[name]) acc[name] = [];
-    acc[name].push(doc);
+  // Group by uploader
+  const uploaderGroups = (documents as LocalDocument[]).reduce((acc, doc) => {
+    const uploader = doc.uploader as string;
+    if (!acc[uploader]) acc[uploader] = [];
+    acc[uploader].push(doc);
     return acc;
   }, {} as Record<string, LocalDocument[]>);
 
-  const filteredGroups = Object.keys(groupedDocs)
-    .filter(name => 
-      name.toLowerCase().includes(search.toLowerCase()) ||
-      groupedDocs[name].some(doc => (doc.uploader as string).toLowerCase().includes(search.toLowerCase()))
-    )
-    .map(name => ({
-      name,
-      docs: groupedDocs[name]
-    }));
+  const filteredUploaders = Object.keys(uploaderGroups).filter(uploader =>
+    uploader.toLowerCase().includes(search.toLowerCase())
+  );
 
   const handleExport = () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(documents));
@@ -137,34 +132,89 @@ export default function Dashboard() {
           <div className="flex justify-center items-center py-20">
             <Loader2 className="w-10 h-10 text-primary animate-spin" />
           </div>
-        ) : filteredGroups.length === 0 ? (
-          <div className="text-center py-20 opacity-50">
-            <div className="bg-muted inline-flex p-6 rounded-full mb-4">
-              <FolderOpen className="w-12 h-12 text-muted-foreground" />
-            </div>
-            <h3 className="text-xl font-medium">No documents found</h3>
-            <p className="text-muted-foreground mt-2">
-              {search ? "Try adjusting your search terms" : "Upload your first document to get started"}
-            </p>
-          </div>
         ) : (
-          <div className="flex flex-col gap-12 mt-8">
-            <AnimatePresence>
-              {filteredGroups.map((group) => (
-                <div key={group.name} className="space-y-4">
-                  <div className="flex items-center gap-2 px-1">
-                    <h2 className="text-2xl font-bold text-foreground capitalize">{group.name}</h2>
-                    <span className="bg-primary/10 text-primary text-xs font-medium px-2 py-0.5 rounded-full">
-                      {group.docs.length} {group.docs.length === 1 ? 'document' : 'documents'}
-                    </span>
+          <div className="mt-8">
+            <AnimatePresence mode="wait">
+              {selectedUploader ? (
+                <motion.div
+                  key="uploader-docs"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="space-y-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setSelectedUploader(null)}
+                        className="-ml-2"
+                      >
+                        <RefreshCw className="w-4 h-4 mr-2 rotate-180" />
+                        Back to Search
+                      </Button>
+                      <h2 className="text-3xl font-bold text-foreground">
+                        Documents by {selectedUploader}
+                      </h2>
+                    </div>
+                    <Badge variant="secondary" className="text-lg px-4 py-1">
+                      {uploaderGroups[selectedUploader].length} Files
+                    </Badge>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {group.docs.map((doc) => (
+                    {uploaderGroups[selectedUploader].map((doc) => (
                       <DocumentCard key={doc.localId || doc.createdAt?.toString()} doc={doc} />
                     ))}
                   </div>
-                </div>
-              ))}
+                </motion.div>
+              ) : search.length > 0 ? (
+                <motion.div
+                  key="search-results"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+                >
+                  {filteredUploaders.length > 0 ? (
+                    filteredUploaders.map((uploader) => (
+                      <button
+                        key={uploader}
+                        onClick={() => setSelectedUploader(uploader)}
+                        className="flex flex-col items-center justify-center p-8 bg-card border border-border rounded-2xl hover:border-primary/50 hover:bg-primary/5 transition-all group"
+                      >
+                        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                          <FolderOpen className="w-8 h-8 text-primary" />
+                        </div>
+                        <span className="text-xl font-bold text-foreground mb-1">{uploader}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {uploaderGroups[uploader].length} documents
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="col-span-full text-center py-20 opacity-50">
+                      <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                      <h3 className="text-xl font-medium">No uploaders match "{search}"</h3>
+                    </div>
+                  )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="empty-state"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-24 opacity-50"
+                >
+                  <div className="bg-muted inline-flex p-8 rounded-full mb-6">
+                    <Search className="w-16 h-16 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-2xl font-bold mb-2">Search for an Uploader</h3>
+                  <p className="text-lg text-muted-foreground">
+                    Enter a name above to find documents in the vault.
+                  </p>
+                </motion.div>
+              )}
             </AnimatePresence>
           </div>
         )}
