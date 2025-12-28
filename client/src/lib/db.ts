@@ -3,9 +3,10 @@ import { type Document } from '@shared/schema';
 
 // Define the DB Schema
 interface VaultDB extends DBSchema {
+  [key: string]: any;
   documents: {
     key: number;
-    value: Omit<Document, 'id'> & { id?: number; localId?: number; synced: boolean };
+    value: Omit<Document, 'id'> & { id?: number; localId?: number; synced: boolean; createdAt: Date | null };
     indexes: { 'by-synced': boolean };
   };
 }

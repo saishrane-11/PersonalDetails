@@ -14,14 +14,14 @@ export function DocumentCard({ doc }: DocumentCardProps) {
   const handleDownload = () => {
     // Convert base64 to blob and trigger download
     const link = document.createElement("a");
-    link.href = doc.content;
-    link.download = doc.name; // Browser handles extension usually or assumes based on MIME
+    link.href = doc.content as string;
+    link.download = doc.name as string; // Browser handles extension usually or assumes based on MIME
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const getFileIcon = (mimeType: string) => {
+  const getFileIcon = (mimeType: string | undefined) => {
     // Simple icon logic - could be expanded
     return <FileText className="w-8 h-8 text-primary" />;
   };
@@ -37,16 +37,16 @@ export function DocumentCard({ doc }: DocumentCardProps) {
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-primary/5 rounded-lg group-hover:bg-primary/10 transition-colors">
-            {getFileIcon(doc.fileType)}
+            {getFileIcon(doc.fileType as string)}
           </div>
           <div>
             <h3 className="font-bold text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-              {doc.name}
+              {doc.name as string}
             </h3>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-              <span>by {doc.uploader}</span>
+              <span>by {doc.uploader as string}</span>
               <span>•</span>
-              <span>{format(new Date(doc.createdAt || new Date()), "MMM d, yyyy")}</span>
+              <span>{format(new Date((doc.createdAt as Date) || new Date()), "MMM d, yyyy")}</span>
             </div>
           </div>
         </div>
@@ -78,7 +78,7 @@ export function DocumentCard({ doc }: DocumentCardProps) {
 
       <div className="pt-4 border-t border-border/50 flex justify-between items-center">
         <span className="text-xs font-mono text-muted-foreground truncate max-w-[150px]">
-          {doc.fileType}
+          {doc.fileType as string}
         </span>
         <Button 
           variant="ghost" 

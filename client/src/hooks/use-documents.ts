@@ -1,12 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api, type InsertDocument } from "@shared/routes";
+import { api } from "@shared/routes";
+import { type InsertDocument } from "@shared/schema";
 import { addLocalDocument, getAllDocuments, getUnsyncedDocuments, markAsSynced, bulkImportDocuments } from "../lib/db";
 import { useToast } from "@/hooks/use-toast";
 
 export interface LocalDocument extends InsertDocument {
   localId?: number;
   synced: boolean;
-  createdAt?: Date;
+  createdAt?: Date | null;
 }
 
 // 1. Hook to read documents from IndexedDB (Offline-First source of truth)

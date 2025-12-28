@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useDocuments, useSyncDocuments, useImportDocuments } from "@/hooks/use-documents";
+import { useDocuments, useSyncDocuments, useImportDocuments, type LocalDocument } from "@/hooks/use-documents";
 import { CreateDocumentDialog } from "@/components/CreateDocumentDialog";
 import { DocumentCard } from "@/components/DocumentCard";
 import { VaultStats } from "@/components/VaultStats";
@@ -15,9 +15,9 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredDocs = documents.filter(doc => 
-    doc.name.toLowerCase().includes(search.toLowerCase()) ||
-    doc.uploader.toLowerCase().includes(search.toLowerCase())
+  const filteredDocs = (documents as LocalDocument[]).filter(doc => 
+    (doc.name as string).toLowerCase().includes(search.toLowerCase()) ||
+    (doc.uploader as string).toLowerCase().includes(search.toLowerCase())
   );
 
   const handleExport = () => {
@@ -137,7 +137,7 @@ export default function Dashboard() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
             <AnimatePresence>
-              {filteredDocs.map((doc) => (
+              {(filteredDocs as LocalDocument[]).map((doc) => (
                 <DocumentCard key={doc.localId || doc.createdAt?.toString()} doc={doc} />
               ))}
             </AnimatePresence>
