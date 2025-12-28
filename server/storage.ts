@@ -21,14 +21,16 @@ export class DatabaseStorage implements IStorage {
   async syncDocuments(docs: InsertDocument[]): Promise<number> {
     if (docs.length === 0) return 0;
     
-    // Simple sync: Insert all, ignoring duplicates (or allowing them for simplicity)
-    // For a real sync, we might check IDs or use ON CONFLICT DO NOTHING
-    // Since we are using an MVP approach, we'll just insert and let the server generate new IDs
-    // OR we could try to preserve UUIDs if we allowed them in schema. 
-    // Our schema says 'id' is serial (auto-increment server side), so new IDs will be generated.
-    // This is fine for a backup sync.
-    
-    const result = await db.insert(documents).values(docs).returning();
+    // Check for existing documents based on name, uploader, and content hash (or just name/uploader for simplicity)
+    // To prevent duplicate syncing, we can check before inserting
+    const existing = await this.getDocuments();
+    const existingKeys = new Set(existing.map(d => `${d.name}-${d.uploader}`));
+
+    const toInsert = docs.filter(d => !existingKeys.has(`${d.name}-${d.uploader}`));
+
+    if (toInsert.length === 0) return 0;
+
+    const result = await db.insert(documents).values(toInsert).returning();
     return result.length;
   }
 }
