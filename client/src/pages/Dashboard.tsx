@@ -15,10 +15,23 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredDocs = (documents as LocalDocument[]).filter(doc => 
-    (doc.name as string).toLowerCase().includes(search.toLowerCase()) ||
-    (doc.uploader as string).toLowerCase().includes(search.toLowerCase())
-  );
+  // Group by name
+  const groupedDocs = (documents as LocalDocument[]).reduce((acc, doc) => {
+    const name = doc.name as string;
+    if (!acc[name]) acc[name] = [];
+    acc[name].push(doc);
+    return acc;
+  }, {} as Record<string, LocalDocument[]>);
+
+  const filteredGroups = Object.keys(groupedDocs)
+    .filter(name => 
+      name.toLowerCase().includes(search.toLowerCase()) ||
+      groupedDocs[name].some(doc => (doc.uploader as string).toLowerCase().includes(search.toLowerCase()))
+    )
+    .map(name => ({
+      name,
+      docs: groupedDocs[name]
+    }));
 
   const handleExport = () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(documents));
@@ -124,7 +137,7 @@ export default function Dashboard() {
           <div className="flex justify-center items-center py-20">
             <Loader2 className="w-10 h-10 text-primary animate-spin" />
           </div>
-        ) : filteredDocs.length === 0 ? (
+        ) : filteredGroups.length === 0 ? (
           <div className="text-center py-20 opacity-50">
             <div className="bg-muted inline-flex p-6 rounded-full mb-4">
               <FolderOpen className="w-12 h-12 text-muted-foreground" />
@@ -135,10 +148,22 @@ export default function Dashboard() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+          <div className="flex flex-col gap-12 mt-8">
             <AnimatePresence>
-              {(filteredDocs as LocalDocument[]).map((doc) => (
-                <DocumentCard key={doc.localId || doc.createdAt?.toString()} doc={doc} />
+              {filteredGroups.map((group) => (
+                <div key={group.name} className="space-y-4">
+                  <div className="flex items-center gap-2 px-1">
+                    <h2 className="text-2xl font-bold text-foreground capitalize">{group.name}</h2>
+                    <span className="bg-primary/10 text-primary text-xs font-medium px-2 py-0.5 rounded-full">
+                      {group.docs.length} {group.docs.length === 1 ? 'document' : 'documents'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {group.docs.map((doc) => (
+                      <DocumentCard key={doc.localId || doc.createdAt?.toString()} doc={doc} />
+                    ))}
+                  </div>
+                </div>
               ))}
             </AnimatePresence>
           </div>
